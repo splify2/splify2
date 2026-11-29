@@ -112,20 +112,20 @@ sub_used_by() {  # PATH -> ЧИСЛО
 # нет, и спека, положенная руками или заготовка SPEC_EMPTY, его не несёт — у неё не находилось
 # ни одного выхода. jsonfilter ключей не печатает, поэтому jshn, и в подсобной оболочке: звать
 # эти функции будут посреди сборки ответа через тот же jshn, и его состояние трогать нельзя.
-spec_output_names() {  # -> имена выходов по одному на строку
-    spec_have || return 0
+spec_output_names() {  # СПЕКА_JSON -> имена выходов по одному на строку
+    [ -s "$1" ] || return 0
     (
-        json_load "$(cat "$(spec_json)" 2>/dev/null)" 2>/dev/null || exit 0
+        json_load "$(cat "$1" 2>/dev/null)" 2>/dev/null || exit 0
         json_select outputs 2>/dev/null || exit 0
         json_get_keys _son_k
         for _son in $_son_k; do printf '%s\n' "$_son"; done
     )
 }
 
-sub_outputs_using() {  # PATH -> имена выходов по одному на строку
-    spec_have || return 0
-    for _oo in $(spec_output_names); do
-        [ "$(spec_out_sub "$_oo")" = "$1" ] || continue
+sub_outputs_using() {  # PATH [СПЕКА_JSON] -> имена выходов по одному на строку
+    local spec_view="${2:-$(spec_json)}"
+    for _oo in $(spec_output_names "$spec_view"); do
+        [ "$(spec_out_sub "$_oo" "$spec_view")" = "$1" ] || continue
         printf '%s\n' "$_oo"
     done
 }

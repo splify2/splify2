@@ -277,7 +277,10 @@ case "$2" in
         # кнопкой «выход на узлах подписки» или остался от правила, у которого был не единственным). Имя — то, что
         # стоит на карточке в «Подключениях»: там его и удалить.
         used="$(sub_outputs_using "$SUB" | tr '\n' ' ' | sed 's/ *$//; s/ /, /g')"
-        [ -z "$used" ] || fail_code sub.in_use "The subscription is used by outputs: {outputs}" outputs "$used"
+        [ -z "$used" ] || fail_code sub.in_use "The subscription is used by outputs: {outputs}. Change or remove these outputs and apply your changes before deleting the subscription." outputs "$used"
+        # Удаление ссылки из черновика ещё не освобождает файл для работающего выхода.
+        used="$(sub_outputs_using "$SUB" "$APPLIED" | tr '\n' ' ' | sed 's/ *$//; s/ /, /g')"
+        [ -z "$used" ] || fail_code sub.in_use_applied "The applied configuration still links these outputs to the subscription: {outputs}. Wait for your changes to take effect or apply them manually, then delete the subscription." outputs "$used"
         rm -f "$SUB" "$SUB_INFO"
         if [ "$SUB_NAME" = main ]; then
             uci -q delete splify2.main.sub_url 2>/dev/null

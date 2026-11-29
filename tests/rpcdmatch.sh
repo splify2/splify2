@@ -2489,8 +2489,9 @@ cat > "$T/etc/spec.json" <<JSON
 JSON
 out="$(rpcd sub_del '{"name":"blue"}')"
 check "занятая подписка не удаляется" "false" "$(printf '%s' "$out" | jget ok)"
-check "и выход назван по имени, а не числом (чат: «занята выходами: 1» без правил читалось ошибкой)" "yes" \
-      "$(printf '%s' "$out" | jget error | grep -q 'занята выходами: vl$' && echo yes || echo no)"
+check "отказ называет выход по имени" "vl" "$(printf '%s' "$out" | jget args.outputs)"
+check "в отказе указано, что сделать после изменения выхода" "yes" \
+      "$(printf '%s' "$out" | jget error | grep -q 'нажмите «Применить»' && echo yes || echo no)"
 # То же в спеке v2 — той, что пишет панель: файл подписки там ключ `subscription`, а не `sub_file`. Выход
 # убирают в редакторе выходов раньше подписки (занятый DNS, группой или туннелем он не убирается: см.
 # ui/tests/output-delete.test.tsx), и пока выход стоит в спеке, подписка остаётся.
@@ -2505,12 +2506,18 @@ cat > "$T/etc/spec.json" <<JSON
 JSON
 out="$(rpcd sub_del '{"name":"blue"}')"
 check "в отказе названы все держащие выходы и только они" "vl, hy" \
-      "$(printf '%s' "$out" | jget error | sed -n 's/.*занята выходами: //p' | tr ',' '\n' | sed 's/^ //' | sort -r | paste -sd, | sed 's/,/, /g')"
+      "$(printf '%s' "$out" | jget args.outputs | tr ',' '\n' | sed 's/^ //' | sort -r | paste -sd, | sed 's/,/, /g')"
 check "файл подписки на месте" "yes" "$([ -s "$T/etc/subs/blue.txt" ] && echo yes || echo no)"
+cp "$T/etc/spec.json" "$T/etc/spec.applied.json"
 printf '%s\n' '{"schema":1,"outputs":{},"channels":[]}' > "$T/etc/spec.json"
+out="$(rpcd sub_del '{"name":"blue"}')"
+check "ссылки из применённой спеки блокируют удаление" "sub.in_use_applied" "$(printf '%s' "$out" | jget code)"
+check "до применения файл подписки на месте" "yes" "$([ -s "$T/etc/subs/blue.txt" ] && echo yes || echo no)"
+cp "$T/etc/spec.json" "$T/etc/spec.applied.json"
 out="$(rpcd sub_del '{"name":"blue"}')"
 check "свободная — удаляется вместе с файлом" "true;no" \
       "$(printf '%s' "$out" | jget ok);$([ -e "$T/etc/subs/blue.txt" ] && echo yes || echo no)"
+rm -f "$T/etc/spec.applied.json"
 
 # ---- НЕСКОЛЬКО ПОДПИСОК: каждая со своей парой файлов --------------------------
 #
