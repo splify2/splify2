@@ -236,6 +236,7 @@ jobs:
           cp "out/splify2-${VERSION}-1_all.ipk" "out/compat/luci-app-splify2-${VERSION}-1_all.ipk"
 
       - name: Зафиксировать версию в репозитории
+        id: release_source
         run: |
           set -eu
           git config user.name 'github-actions[bot]'
@@ -245,6 +246,7 @@ jobs:
             git commit -m "Версия ${VERSION}"
             git push
           fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Выложить пакеты в ветку dist
         env:
@@ -331,7 +333,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ steps.release_source.outputs.commit }}
           name: ${{ env.RELEASE_NAME }}
           prerelease: ${{ inputs.prerelease }}
           files: |
