@@ -135,9 +135,9 @@ engine_core_load() {
 # читатели ниже понимают обе формы; разбор самой спеки — дело движка и интерфейса.
 
 # Файл подписки выхода: v2 — `subscription`, v1 — `sub_file`.
-spec_out_sub() {  # ИМЯ_ВЫХОДА -> путь
-    _sos="$(jsonfilter -i "$(spec_json)" -e "@.outputs['$1'].subscription" 2>/dev/null)"
-    [ -n "$_sos" ] || _sos="$(jsonfilter -i "$(spec_json)" -e "@.outputs['$1'].sub_file" 2>/dev/null)"
+spec_out_sub() {  # ИМЯ_ВЫХОДА СПЕКА_JSON -> путь
+    _sos="$(jsonfilter -i "$2" -e "@.outputs['$1'].subscription" 2>/dev/null)"
+    [ -n "$_sos" ] || _sos="$(jsonfilter -i "$2" -e "@.outputs['$1'].sub_file" 2>/dev/null)"
     printf '%s' "$_sos"
 }
 
