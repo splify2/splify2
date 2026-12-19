@@ -401,9 +401,13 @@ ext_hooks_file() {
 }
 
 # Реестр устарел: нет файла, state.json новее, режим безопасности переключили.
+# Реестр должен быть СТРОГО новее state.json. Оболочка сравнивает время с точностью до секунды: реестр,
+# собранный в ту же секунду, что менеджер записал state.json после установки плагина, прежде считался
+# свежим навсегда — методы плагина (каталог списков) отвечали «нужен плагин», а задача обновления списков
+# не попадала в crontab до перезагрузки (SPL-13, SPL-14, issue #47). Пересборка в ту же секунду — дёшево.
 ext_stale() {
     [ -f "$EXT_REG" ] || return 0
-    [ "$PLUGIN_STATE" -nt "$EXT_REG" ] && return 0
+    [ -f "$PLUGIN_STATE" ] && ! [ "$EXT_REG" -nt "$PLUGIN_STATE" ] && return 0
     if [ -e "$EXT_SAFE_FILE" ]; then [ -e "$EXT_REG.safe" ] || return 0
     else [ -e "$EXT_REG.safe" ] && return 0; fi
     return 1
@@ -793,6 +797,13 @@ $EXT_CRON_END"
         _cs_tmp="$(mktemp 2>/dev/null)" || return 0
         printf '%s\n' "$_cs_new" > "$_cs_tmp" && cat "$_cs_tmp" > "$EXT_CRONTAB" && EXT_CRON_CHANGED=1
         rm -f "$_cs_tmp"
+    fi
+    # crond busybox перечитывает расписание по времени КАТАЛОГА, а запись на месте (cat >) его не трогает; а на
+    # роутере, где crontab при загрузке не было, crond не запущен вовсе. Задача обновления списков поэтому
+    # молчала до перезагрузки. Только для настоящего crontab (стенды подставляют свой файл).
+    if [ "$EXT_CRON_CHANGED" = 1 ] && [ "$EXT_CRONTAB" = /etc/crontabs/root ] && [ -x "${EXT_CRON_INITD:-/etc/init.d/cron}" ]; then
+        "${EXT_CRON_INITD:-/etc/init.d/cron}" enabled 2>/dev/null || "${EXT_CRON_INITD:-/etc/init.d/cron}" enable 2>/dev/null
+        "${EXT_CRON_INITD:-/etc/init.d/cron}" restart >/dev/null 2>&1
     fi
     return 0
 }

@@ -167,8 +167,18 @@ return view.extend({
 		var link = E('span', {});
 		if (i18n.prefs && i18n.prefs.andromeda) link.appendChild(E('a', { href: window.location.pathname + '?basic=0' }, T('Open Andromeda')));
 
+		// splify2 закрывается в пользу SteerUI (26.12.0): плашка на каждом открытии, без кнопки «скрыть» —
+		// переход делается один раз, а забытая плашка не должна прятать, что панель больше не обновляется.
+		var steerui = E('div', { 'class': 'alert-message notice splify2-steerui' }, [
+			E('strong', {}, T('splify2 is no longer developed: its successor is SteerUI')),
+			E('p', {}, T('SteerUI keeps the same Steer core, rules and subscriptions and adds a phone app, Zapret2 and WARP. It takes over the current settings on the first start.')),
+			E('p', {}, T('Install with one command in the router terminal:')),
+			E('pre', {}, 'sh -c "$(wget -qO- https://splify2.github.io/steerui.sh)"'),
+			E('a', { href: 'https://splify2.github.io/install/', target: '_blank', rel: 'noopener' }, T('How to switch to SteerUI'))
+		]);
+
 		return E('div', { 'class': 'splify2-core' }, [ E('style', {}, CSS),
-			E('h2', {}, T('splify2')), E('div', {}, link), bar, menu, pane ]);
+			E('h2', {}, T('splify2')), steerui, E('div', {}, link), bar, menu, pane ]);
 	},
 
 	handleSave: null, handleSaveApply: null, handleReset: null

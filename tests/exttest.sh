@@ -796,6 +796,17 @@ PY
     touch -d '+6 seconds' "$PL/state.json"
     sync_now
     check "из архива: задача update-lists в crontab" "1" "$(gc 'splify2-task lists-catalog update-lists' "$PL/crontab")"
+    # SPL-13/14, issue #47: плагин включили в ту же секунду, когда реестр собран, — реестр не должен остаться
+    # прежним («нужен плагин каталога», задачи нет в crontab до перезагрузки).
+    set_state lists-catalog disabled
+    check "выключенный каталог: lists отказывает" "yes" "$(lists_refused)"
+    python3 - "$PL/state.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); d["plugins"]["lists-catalog"]["state"] = "enabled"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+    touch -r "$PL/run/ext.reg" "$PL/state.json"
+    check "включён в ту же секунду, что собран реестр: lists отвечает" "no" "$(lists_refused)"
 else
     echo "ПРОПУЩЕНО: нет s2p и нет Go для сборки SDK (PLUGIN_SDK=каталог plugin-sdk)"
 fi
