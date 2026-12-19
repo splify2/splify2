@@ -154,7 +154,9 @@ jobs:
           set -eu
           # Плагины каркаса (plugins/) собираются инструментом s2p (lint --official, build), а стенды плагинов зовут
           # его же и заглушки хоста splify2-api: SDK лежит соседним каталогом, как steer.
-          git clone -q --depth 1 --branch release/2.2.0 https://github.com/splify2/plugin-sdk "$GITHUB_WORKSPACE/../plugin-sdk"
+          # Ветку release/2.2.0 убрали вместе с прочими (остался main); тот же коммит, что у Steer 2.7.x.
+          git clone -q https://github.com/splify2/plugin-sdk "$GITHUB_WORKSPACE/../plugin-sdk"
+          git -C "$GITHUB_WORKSPACE/../plugin-sdk" checkout -q 644867b57644dd9129dfc67d3e5fa66c5dfa2e47
           ( cd "$GITHUB_WORKSPACE/../plugin-sdk" && sh build.sh )
           echo "PLUGIN_SDK=$GITHUB_WORKSPACE/../plugin-sdk" >> "$GITHUB_ENV"
 
