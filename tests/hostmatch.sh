@@ -421,7 +421,7 @@ out="$(hostrun probe geo vless)"
 check "probe geo, tcp-redir: адрес и страна замерены" "true;203.0.113.7;DE" \
       "$(printf '%s' "$out" | jget ok);$(printf '%s' "$out" | jget ip);$(printf '%s' "$out" | jget cc)"
 check "probe geo, tcp-redir: порт из ряда, таблица метки стоит, --interface нет" "yes;" \
-      "$(grep -q '^--local-port 29[0-9]*-29[0-9]* tables=splify2_om[0-9]*_[0-9]* $' "$T/via.log" && echo yes || echo no);$(grep -c '^--interface' "$T/via.log" | sed 's/^0$//')"
+      "$(grep -q '^--local-port \(29[0-9][0-9][0-9]\|300[0-2][0-9]\)-\(29[0-9][0-9][0-9]\|300[0-2][0-9]\) tables=splify2_om[0-9]*_[0-9]* $' "$T/via.log" && echo yes || echo no);$(grep -c '^--interface' "$T/via.log" | sed 's/^0$//')"
 check "probe geo, tcp-redir: таблица и место сняты" ";" "$(ls "$T/nft" | tr '\n' ' ');$(ls "$T/om" 2>/dev/null | tr '\n' ' ')"
 rm -f "$T/via.log"
 out="$(hostrun probe geo wgb)"
